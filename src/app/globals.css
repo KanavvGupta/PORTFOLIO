@@ -1,0 +1,211 @@
+@import "tailwindcss";
+
+/* ---------- Theme tokens ---------- */
+:root {
+  --bg: #0a0a0b;
+  --bg-soft: #101012;
+  --fg: #f2f1ee;
+  --fg-muted: #8b8a86;
+  --fg-faint: #4d4c49;
+  --line: rgba(242, 241, 238, 0.12);
+  --accent: #d7ff3f;
+  --card: #141416;
+  --card-border: rgba(242, 241, 238, 0.08);
+  --metal-hi: #e8e8ea;
+  --metal-lo: #6f7074;
+  --grain-opacity: 0.07;
+}
+
+[data-theme="light"] {
+  --bg: #efeeea;
+  --bg-soft: #e6e5e0;
+  --fg: #121211;
+  --fg-muted: #5c5b57;
+  --fg-faint: #a5a49e;
+  --line: rgba(18, 18, 17, 0.14);
+  --accent: #4a5df0;
+  --card: #f7f6f3;
+  --card-border: rgba(18, 18, 17, 0.1);
+  --metal-hi: #ffffff;
+  --metal-lo: #9d9ea3;
+  --grain-opacity: 0.05;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-soft: var(--bg-soft);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-faint: var(--fg-faint);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-card: var(--card);
+  --font-display: var(--font-anton);
+  --font-body: var(--font-grotesk);
+  --font-mono: var(--font-jetbrains);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-grotesk), system-ui, sans-serif;
+  overflow-x: hidden;
+  transition: background 0.4s ease, color 0.4s ease;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+/* ---------- Utilities ---------- */
+.font-display {
+  font-family: var(--font-anton), Impact, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+.font-mono-label {
+  font-family: var(--font-jetbrains), monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.text-outline {
+  -webkit-text-stroke: 1px var(--fg-faint);
+  color: transparent;
+}
+
+/* metallic embossed wordmark — live animated sheen */
+.metal-band {
+  background: linear-gradient(
+    110deg,
+    var(--metal-hi) 0%,
+    #b7b8bc 22%,
+    var(--metal-lo) 40%,
+    #eef0f2 52%,
+    var(--metal-lo) 64%,
+    #c9cacd 82%,
+    var(--metal-hi) 100%
+  );
+  background-size: 220% 100%;
+  animation: metal-sheen 8s linear infinite;
+}
+@keyframes metal-sheen {
+  from { background-position: 0% 50%; }
+  to { background-position: 200% 50%; }
+}
+
+/* live gradient fill for tiles/cards — slow color drift matching site accent */
+.live-gradient {
+  background: linear-gradient(
+    130deg,
+    color-mix(in srgb, var(--accent) 22%, #16171a) 0%,
+    #202226 26%,
+    color-mix(in srgb, var(--accent) 12%, #101114) 52%,
+    #2a2c30 74%,
+    color-mix(in srgb, var(--accent) 28%, #131417) 100%
+  );
+  background-size: 300% 300%;
+  animation: live-gradient-drift 12s ease infinite;
+}
+@keyframes live-gradient-drift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.metal-text {
+  background: linear-gradient(180deg, #9fa0a4 0%, #d9dadd 45%, #85868a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.emboss-text {
+  color: rgba(0, 0, 0, 0.08);
+  text-shadow:
+    -1px -1px 1px rgba(255, 255, 255, 0.55),
+    1px 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+/* marquee */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.animate-marquee {
+  animation: marquee var(--marquee-duration, 30s) linear infinite;
+}
+
+@keyframes drift {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(var(--tilt, 0deg)); }
+  50% { transform: translate3d(var(--dx, 6px), var(--dy, -10px), 0) rotate(calc(var(--tilt, 0deg) + 1.5deg)); }
+}
+.animate-drift {
+  animation: drift var(--drift-duration, 9s) ease-in-out infinite;
+}
+
+/* continuous left→right word row */
+@keyframes marquee-reverse {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+.animate-marquee-reverse {
+  animation: marquee-reverse var(--marquee-duration, 30s) linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .animate-marquee-reverse,
+  .animate-drift,
+  .metal-band,
+  .live-gradient {
+    animation: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* custom cursor hides native only on fine pointers */
+@media (hover: hover) and (pointer: fine) {
+  body[data-cursor="on"] {
+    cursor: none;
+  }
+  body[data-cursor="on"] a,
+  body[data-cursor="on"] button {
+    cursor: none;
+  }
+}
+
+/* brand logos: white SVGs, invert on light theme */
+.logo-img {
+  filter: grayscale(1);
+}
+[data-theme="light"] .logo-img {
+  filter: grayscale(1) invert(1);
+}
+
+/* NUDOT-style word hover: slide + brighten + accent */
+.cloud-word {
+  transition: color 0.35s ease, opacity 0.35s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+  cursor: pointer;
+}
+.cloud-word:hover {
+  color: var(--fg) !important;
+  opacity: 1 !important;
+  filter: blur(0) !important;
+  transform: translateX(calc(var(--shift) + 14px)) !important;
+}
+
+/* horizontal scroll strip */
+.scroll-strip {
+  scrollbar-width: none;
+}
+.scroll-strip::-webkit-scrollbar {
+  display: none;
+}

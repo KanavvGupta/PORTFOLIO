@@ -112,7 +112,7 @@ export default function FooterSection() {
                   target="_blank"
                   rel="noopener noreferrer"
                   data-cursor-grow
-                  className="mt-8 block break-all font-[var(--font-grotesk)] text-[clamp(1.6rem,5.5vw,3.6rem)] font-light tracking-tight text-[var(--fg)] underline-offset-8 hover:underline"
+                  className="mt-8 block break-words font-[var(--font-grotesk)] text-[clamp(1.2rem,4.2vw,2.8rem)] font-light tracking-tight text-[var(--fg)] underline-offset-8 hover:underline"
                 >
                   {EMAIL}
                 </motion.a>

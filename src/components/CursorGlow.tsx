@@ -51,7 +51,8 @@ export default function CursorGlow() {
       scale += (targetScale - scale) * 0.16;
 
       // Inner dot positioning (instant)
-      dot.style.transform = `translate3d(${mx - 3}px, ${my - 3}px, 0) scale(${isHovering ? 0 : 1})`;
+      dot.style.transform = `translate3d(${mx - 3}px, ${my - 3}px, 0)`;
+      dot.style.scale = isHovering ? "0" : "1";
       // Outer ring positioning (smooth lag)
       ring.style.transform = `translate3d(${rx - 16}px, ${ry - 16}px, 0) scale(${scale})`;
 
@@ -88,7 +89,7 @@ export default function CursorGlow() {
       <div
         ref={dotRef}
         aria-hidden
-        className="pointer-events-none fixed left-0 top-0 z-[10000] hidden h-1.5 w-1.5 rounded-full bg-[var(--fg)] mix-blend-difference transition-transform duration-200 ease-out"
+        className="pointer-events-none fixed left-0 top-0 z-[10000] hidden h-1.5 w-1.5 rounded-full bg-[var(--fg)] mix-blend-difference transition-[scale] duration-200 ease-out"
       />
     </>
   );

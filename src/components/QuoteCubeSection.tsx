@@ -13,24 +13,24 @@ import {
 
 const QuoteCube = dynamic(() => import("./QuoteCube"), { ssr: false, loading: () => null });
 
-const WORDS = ["JACK", "OF", "ALL", "TRADES,", "BUT", "MASTER", "OF", "MANY", "TOO."];
+const PHRASES = ["JACK", "OF ALL", "TRADES,", "BUT MASTER", "OF MANY", "TOO."];
 
-function Word({
-  word,
+function Phrase({
+  phrase,
   index,
   progress,
 }: {
-  word: string;
+  phrase: string;
   index: number;
   progress: MotionValue<number>;
 }) {
-  const start = index / WORDS.length;
-  const end = (index + 1) / WORDS.length;
+  const start = index / PHRASES.length;
+  const end = (index + 0.85) / PHRASES.length; // highlight finishes slightly before next transition
   const opacity = useTransform(progress, [start, end], [0.18, 1]);
   const color = useTransform(progress, [start, end], ["var(--fg-faint)", "var(--fg)"]);
   return (
-    <motion.span style={{ opacity, color }} className="inline-block">
-      {word}&nbsp;
+    <motion.span style={{ opacity, color }} className="inline-block mr-[0.3em]">
+      {phrase}
     </motion.span>
   );
 }
@@ -53,12 +53,13 @@ export default function QuoteCubeSection() {
   }, []);
 
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  useMotionValueEvent(scrollYProgress, "change", (v) => {
-    progressRef.current = reduced ? 0.35 : v;
-  });
 
-  // word highlight runs across the middle 60% of the section scroll
-  const wordProgress = useTransform(scrollYProgress, [0.2, 0.8], [0, 1]);
+  // Map progress across the middle 65% of the viewport scroll
+  const animProgress = useTransform(scrollYProgress, [0.18, 0.82], [0, 1]);
+
+  useMotionValueEvent(animProgress, "change", (v) => {
+    progressRef.current = reduced ? 0.0 : v;
+  });
 
   return (
     <section
@@ -81,8 +82,8 @@ export default function QuoteCubeSection() {
 
       <blockquote className="relative z-10 mt-6 max-w-3xl px-6 text-center">
         <p className="font-display text-[clamp(1.6rem,4.5vw,3.2rem)] uppercase leading-tight">
-          {WORDS.map((w, i) => (
-            <Word key={`${w}-${i}`} word={w} index={i} progress={wordProgress} />
+          {PHRASES.map((p, i) => (
+            <Phrase key={`${p}-${i}`} phrase={p} index={i} progress={animProgress} />
           ))}
         </p>
         <footer className="font-mono-label mt-6 text-[10px] text-[var(--fg-faint)]">

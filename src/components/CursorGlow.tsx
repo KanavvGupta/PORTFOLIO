@@ -3,15 +3,15 @@
 import { useEffect, useRef } from "react";
 
 /**
- * Desktop-only NUDOT-style cursor:
- * - a small arrow mark that rotates to point in the direction of travel
- * - a soft trailing glow blob that lags behind
- * Mounted only when (hover:hover) and (pointer:fine); rAF-driven, zero re-renders.
- * Respects prefers-reduced-motion (no trailing lag, no rotation).
+ * Desktop-only modern custom cursor:
+ * - a small precise solid dot that sits at the exact pointer position
+ * - a hollow trailing circle ring that lags behind smoothly with eased physics
+ * - expands and changes visual theme on hover (a, button, data-cursor-grow)
+ * Mounted only on (hover:hover) and (pointer:fine); rAF-driven, zero React re-renders.
  */
 export default function CursorGlow() {
-  const arrowRef = useRef<HTMLDivElement>(null);
-  const glowRef = useRef<HTMLDivElement>(null);
+  const dotRef = useRef<HTMLDivElement>(null);
+  const ringRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const fine = window.matchMedia("(hover: hover) and (pointer: fine)");
@@ -20,42 +20,49 @@ export default function CursorGlow() {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     document.body.dataset.cursor = "on";
 
-    const arrow = arrowRef.current!;
-    const glow = glowRef.current!;
-    arrow.style.display = "block";
-    glow.style.display = "block";
+    const dot = dotRef.current!;
+    const ring = ringRef.current!;
+    dot.style.display = "block";
+    ring.style.display = "block";
 
     let mx = -100;
     let my = -100;
-    let gx = -100;
-    let gy = -100;
-    let angle = 0;
+    let rx = -100;
+    let ry = -100;
     let scale = 1;
     let targetScale = 1;
+    let isHovering = false;
     let raf = 0;
 
     const onMove = (e: MouseEvent) => {
-      const dx = e.clientX - mx;
-      const dy = e.clientY - my;
-      // only update heading when moving enough to be meaningful
-      if (Math.hypot(dx, dy) > 2 && !reduced) {
-        angle = (Math.atan2(dy, dx) * 180) / Math.PI;
-      }
       mx = e.clientX;
       my = e.clientY;
       const t = e.target as HTMLElement;
-      targetScale = t.closest("a,button,[data-cursor-grow]") ? 1.9 : 1;
+      // Identify clickable or accent interactive elements
+      const hovering = !!t.closest("a, button, [data-cursor-grow], [role='button']");
+      isHovering = hovering;
+      targetScale = hovering ? 1.6 : 1;
     };
 
     const tick = () => {
-      const ease = reduced ? 1 : 0.18;
-      gx += (mx - gx) * ease;
-      gy += (my - gy) * ease;
-      scale += (targetScale - scale) * 0.2;
-      // arrow sits at the exact pointer, rotates toward heading (+45° so the
-      // SVG's default up-right point aligns with 0° = east)
-      arrow.style.transform = `translate3d(${mx - 9}px, ${my - 9}px, 0) rotate(${angle + 45}deg) scale(${scale})`;
-      glow.style.transform = `translate3d(${gx - 22}px, ${gy - 22}px, 0) scale(${scale})`;
+      const ease = reduced ? 1 : 0.16; // smooth trailing ease
+      rx += (mx - rx) * ease;
+      ry += (my - ry) * ease;
+      scale += (targetScale - scale) * 0.16;
+
+      // Inner dot positioning (instant)
+      dot.style.transform = `translate3d(${mx - 3}px, ${my - 3}px, 0) scale(${isHovering ? 0 : 1})`;
+      // Outer ring positioning (smooth lag)
+      ring.style.transform = `translate3d(${rx - 16}px, ${ry - 16}px, 0) scale(${scale})`;
+
+      if (isHovering) {
+        ring.style.borderColor = "var(--accent)";
+        ring.style.backgroundColor = "rgba(255, 255, 255, 0.08)";
+      } else {
+        ring.style.borderColor = "var(--fg)";
+        ring.style.backgroundColor = "transparent";
+      }
+
       raf = requestAnimationFrame(tick);
     };
 
@@ -71,33 +78,18 @@ export default function CursorGlow() {
 
   return (
     <>
-      {/* trailing glow blob */}
+      {/* Outer lagging hollow ring */}
       <div
-        ref={glowRef}
+        ref={ringRef}
         aria-hidden
-        className="pointer-events-none fixed left-0 top-0 z-[98] hidden h-11 w-11 rounded-full"
-        style={{
-          background:
-            "radial-gradient(circle, color-mix(in srgb, var(--accent) 45%, transparent) 0%, transparent 68%)",
-          filter: "blur(2px)",
-        }}
+        className="pointer-events-none fixed left-0 top-0 z-[9999] hidden h-8 w-8 rounded-full border border-[var(--fg)] mix-blend-difference transition-[border-color,background-color] duration-300 ease-out"
       />
-      {/* arrow mark */}
+      {/* Inner instant solid dot */}
       <div
-        ref={arrowRef}
+        ref={dotRef}
         aria-hidden
-        className="pointer-events-none fixed left-0 top-0 z-[100] hidden mix-blend-difference"
-      >
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-          <path
-            d="M2 2 L16 8 L9 9 L8 16 Z"
-            fill="#ffffff"
-            stroke="#ffffff"
-            strokeWidth="1"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </div>
+        className="pointer-events-none fixed left-0 top-0 z-[10000] hidden h-1.5 w-1.5 rounded-full bg-[var(--fg)] mix-blend-difference transition-transform duration-200 ease-out"
+      />
     </>
   );
 }

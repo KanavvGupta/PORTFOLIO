@@ -47,6 +47,12 @@ export default function HeroIntro() {
   const yTitle = useTransform(scrollYProgress, [0, 1], [0, reduced ? 0 : -120]);
   const ySub = useTransform(scrollYProgress, [0, 1], [0, reduced ? 0 : -40]);
   const fade = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
+  
+  // Custom scroll-linked CursorHighlight reveal math
+  const revealPercent = useTransform(scrollYProgress, [0, 0.25], [100, 0]);
+  const clipPath = useTransform(revealPercent, (v) => `inset(0 ${v}% 0 0)`);
+  const pointerX = useTransform(revealPercent, [100, 0], ["-2%", "98%"]);
+  const pointerOpacity = useTransform(scrollYProgress, [0, 0.01, 0.24, 0.25], [0, 1, 1, 0]);
 
   return (
     <section
@@ -76,14 +82,45 @@ export default function HeroIntro() {
         >
           Kanav
         </motion.h1>
-        <motion.span
+        
+        <motion.div
           initial={{ opacity: 0, x: 40 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 1, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-          className="font-display text-[clamp(3.2rem,13vw,11rem)] uppercase leading-[0.85] text-[var(--fg-faint)]"
+          className="relative font-display text-[clamp(3.2rem,13vw,11rem)] uppercase leading-[0.85] select-none"
         >
-          Gupta
-        </motion.span>
+          {/* Bottom faint span */}
+          <span className="text-[var(--fg-faint)]">
+            Gupta
+          </span>
+          {/* Top white span (revealed on scroll) */}
+          <motion.span
+            style={{ clipPath: reduced ? "inset(0 0% 0 0)" : clipPath }}
+            className="absolute inset-0 text-[var(--fg)]"
+          >
+            Gupta
+          </motion.span>
+          
+          {/* Scrolling pointer highlight mark */}
+          {!reduced && (
+            <motion.div
+              style={{ left: pointerX, opacity: pointerOpacity }}
+              className="absolute top-[20%] -translate-y-1/2 pointer-events-none z-50"
+            >
+              <svg
+                stroke="var(--accent)"
+                fill="var(--accent)"
+                strokeWidth="1"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                viewBox="0 0 16 16"
+                className="h-6 w-6 rotate-[50deg] drop-shadow-[0_2px_6px_rgba(215,255,63,0.6)]"
+              >
+                <path d="M14.082 2.182a.5.5 0 0 1 .103.557L8.528 15.467a.5.5 0 0 1-.917-.007L5.57 10.694.803 8.652a.5.5 0 0 1-.006-.916l12.728-5.657a.5.5 0 0 1 .556.103z" />
+              </svg>
+            </motion.div>
+          )}
+        </motion.div>
       </motion.div>
 
       {/* corner label stacks */}

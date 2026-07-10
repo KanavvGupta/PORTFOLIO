@@ -108,7 +108,9 @@ export default function FooterSection() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: "-20px" }}
                   transition={{ duration: 0.8, delay: 0.15 }}
-                  href={`mailto:${EMAIL}`}
+                  href={`https://mail.google.com/mail/?view=cm&fs=1&to=${EMAIL}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   data-cursor-grow
                   className="mt-8 block break-words font-[var(--font-grotesk)] text-[clamp(1.2rem,4.2vw,2.8rem)] lg:text-[clamp(1.2rem,2.8vw,2.3rem)] font-light tracking-tight text-[var(--fg)] underline-offset-8 hover:underline"
                 >

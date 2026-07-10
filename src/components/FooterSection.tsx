@@ -78,7 +78,7 @@ export default function FooterSection() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: "-60px" }}
                   transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-                  className="font-display text-[clamp(2.6rem,10vw,8rem)] uppercase leading-[0.9] text-[var(--fg)]"
+                  className="font-display text-[clamp(2.6rem,10vw,8rem)] lg:text-[clamp(3.5rem,6.5vw,5.8rem)] uppercase leading-[0.9] text-[var(--fg)]"
                 >
                   When are we
                   <br />
@@ -86,7 +86,7 @@ export default function FooterSection() {
                 </motion.h2>
 
                 {/* Scroll-reveal manifesto paragraph */}
-                <div className="mt-12 max-w-2xl font-['Clash_Grotesk'] text-[clamp(1.4rem,3.2vw,2.5rem)] font-semibold leading-tight tracking-tight text-[var(--fg-faint)]">
+                <div className="mt-12 max-w-2xl font-['Clash_Grotesk'] text-[clamp(1.4rem,3.2vw,2.5rem)] lg:text-[clamp(1.2rem,2vw,1.7rem)] font-semibold leading-tight tracking-tight text-[var(--fg-faint)]">
                   <div className="text-[10px] font-mono tracking-widest text-[var(--fg-muted)] mb-3 uppercase">
                     MANIFESTO
                   </div>
@@ -106,11 +106,11 @@ export default function FooterSection() {
                 <motion.a
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-60px" }}
+                  viewport={{ once: true, margin: "-20px" }}
                   transition={{ duration: 0.8, delay: 0.15 }}
                   href={`mailto:${EMAIL}`}
                   data-cursor-grow
-                  className="mt-8 block break-words font-[var(--font-grotesk)] text-[clamp(1.2rem,4.2vw,2.8rem)] font-light tracking-tight text-[var(--fg)] underline-offset-8 hover:underline"
+                  className="mt-8 block break-words font-[var(--font-grotesk)] text-[clamp(1.2rem,4.2vw,2.8rem)] lg:text-[clamp(1.2rem,2.8vw,2.3rem)] font-light tracking-tight text-[var(--fg)] underline-offset-8 hover:underline"
                 >
                   {EMAIL}
                 </motion.a>
